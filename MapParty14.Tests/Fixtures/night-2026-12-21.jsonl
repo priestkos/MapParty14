@@ -1,0 +1,74 @@
+{"kind": "chat", "utc": "2026-12-21T08:27:46.3174501Z", "territory": 129, "cfc": 0, "player": "MemberA", "mapLink": {"territory": 961, "map": 700, "rawX": 53583, "rawY": 159333}}
+{"kind": "chat", "utc": "2026-12-21T08:27:53.1659916Z", "territory": 129, "cfc": 0, "player": "MemberB", "mapLink": {"territory": 961, "map": 700, "rawX": 377250, "rawY": -196750}}
+{"kind": "chat", "utc": "2026-12-21T08:27:56.9821255Z", "territory": 129, "cfc": 0, "player": "MemberC", "mapLink": {"territory": 961, "map": 700, "rawX": -472886, "rawY": 581734}}
+{"kind": "chat", "utc": "2026-12-21T08:28:04.5416392Z", "territory": 129, "cfc": 0, "player": "Me", "mapLink": {"territory": 961, "map": 700, "rawX": 286727, "rawY": 142834}}
+{"kind": "territory", "utc": "2026-12-21T08:28:07.5623744Z", "territory": 961, "cfc": 0, "to": 961}
+{"kind": "log", "utc": "2026-12-21T08:28:20.4737471Z", "territory": 961, "cfc": 0, "id": 3759, "params": []}
+{"kind": "log", "utc": "2026-12-21T08:28:46.6269626Z", "territory": 961, "cfc": 0, "id": 2164, "params": [15, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:28:46.6275581Z", "territory": 961, "cfc": 0, "id": 1258, "params": [3430]}
+{"kind": "log", "utc": "2026-12-21T08:28:46.6275843Z", "territory": 961, "cfc": 0, "id": 3770, "params": [55011]}
+{"kind": "territory", "utc": "2026-12-21T08:28:54.7947469Z", "territory": 1123, "cfc": 909, "to": 1123}
+{"kind": "duty-started", "utc": "2026-12-21T08:29:02.8695465Z", "territory": 1123, "cfc": 909, "dutyCfc": 909}
+{"kind": "log", "utc": "2026-12-21T08:29:34.8961829Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [3, 12019]}
+{"kind": "log", "utc": "2026-12-21T08:30:59.8650000Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [10, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:30:59.8651045Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [100]}
+{"kind": "log", "utc": "2026-12-21T08:31:45.4910021Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:31:47.8569696Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [4, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:31:47.8571749Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [3000]}
+{"kind": "log", "utc": "2026-12-21T08:32:19.6553956Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [3, 12016]}
+{"kind": "log", "utc": "2026-12-21T08:34:13.5832304Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:34:16.3328441Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [8, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:34:16.3330677Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [4000]}
+{"kind": "log", "utc": "2026-12-21T08:34:51.3149470Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [4, 12022]}
+{"kind": "log", "utc": "2026-12-21T08:36:01.8148050Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [20, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:36:01.8152595Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [3000]}
+{"kind": "log", "utc": "2026-12-21T08:36:27.4104897Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:36:29.6842400Z", "territory": 1123, "cfc": 909, "id": 1254, "params": [41653, 1, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:36:29.6843805Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [12, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:36:29.6845066Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [14000]}
+{"kind": "log", "utc": "2026-12-21T08:37:12.4066125Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [1, 12033]}
+{"kind": "log", "utc": "2026-12-21T08:37:22.0907600Z", "territory": 1123, "cfc": 909, "id": 1534, "params": [55011]}
+{"kind": "log", "utc": "2026-12-21T08:37:22.8527189Z", "territory": 1123, "cfc": 909, "id": 9354, "params": [12033, 0]}
+{"kind": "territory", "utc": "2026-12-21T08:37:39.0972181Z", "territory": 961, "cfc": 0, "to": 961}
+{"kind": "log", "utc": "2026-12-21T08:38:00.6558930Z", "territory": 961, "cfc": 0, "id": 3759, "params": []}
+{"kind": "log", "utc": "2026-12-21T08:38:15.8897167Z", "territory": 961, "cfc": 0, "id": 2164, "params": [15, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:38:15.8899386Z", "territory": 961, "cfc": 0, "id": 1258, "params": [3430]}
+{"kind": "log", "utc": "2026-12-21T08:38:15.8899620Z", "territory": 961, "cfc": 0, "id": 3770, "params": [55011]}
+{"kind": "territory", "utc": "2026-12-21T08:38:22.4308583Z", "territory": 1123, "cfc": 909, "to": 1123}
+{"kind": "duty-started", "utc": "2026-12-21T08:38:30.0181192Z", "territory": 1123, "cfc": 909, "dutyCfc": 909}
+{"kind": "log", "utc": "2026-12-21T08:39:03.0689198Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [2, 11997]}
+{"kind": "log", "utc": "2026-12-21T08:40:53.1629683Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:40:55.7805654Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [4, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:40:55.7807029Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [1000]}
+{"kind": "log", "utc": "2026-12-21T08:41:27.2280609Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [2, 12009]}
+{"kind": "log", "utc": "2026-12-21T08:43:09.7566184Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:43:12.8439690Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [8, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:43:12.8441851Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [2000]}
+{"kind": "log", "utc": "2026-12-21T08:43:12.8468461Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [2000, 0, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:43:50.7039273Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [4, 12021]}
+{"kind": "log", "utc": "2026-12-21T08:45:05.2570118Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [4500]}
+{"kind": "log", "utc": "2026-12-21T08:45:10.5357648Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [4500]}
+{"kind": "log", "utc": "2026-12-21T08:45:18.1855809Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [4500]}
+{"kind": "log", "utc": "2026-12-21T08:45:19.5834199Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [4500]}
+{"kind": "log", "utc": "2026-12-21T08:45:25.7012985Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:45:33.7829853Z", "territory": 1123, "cfc": 909, "id": 1254, "params": [37491, 1, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:45:33.7831080Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [12, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:45:33.7832291Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [14000]}
+{"kind": "log", "utc": "2026-12-21T08:46:23.0632112Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [4, 12022]}
+{"kind": "log", "utc": "2026-12-21T08:47:55.8264799Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:47:59.2432715Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [40, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:47:59.2434847Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [5000]}
+{"kind": "log", "utc": "2026-12-21T08:48:01.0785419Z", "territory": 1123, "cfc": 909, "id": 1254, "params": [37491, 1, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:48:01.0786713Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [16, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:48:01.0788520Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [16000]}
+{"kind": "log", "utc": "2026-12-21T08:48:54.7218458Z", "territory": 1123, "cfc": 909, "id": 9353, "params": [1, 12033]}
+{"kind": "log", "utc": "2026-12-21T08:49:11.8902285Z", "territory": 1123, "cfc": 909, "id": 9352, "params": [4, 12026, 12033]}
+{"kind": "log", "utc": "2026-12-21T08:50:23.1191928Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [10000]}
+{"kind": "duty-completed", "utc": "2026-12-21T08:51:37.5881255Z", "territory": 1123, "cfc": 909, "dutyCfc": 909}
+{"kind": "log", "utc": "2026-12-21T08:51:37.6309168Z", "territory": 1123, "cfc": 909, "id": 9366, "params": [0]}
+{"kind": "log", "utc": "2026-12-21T08:51:41.9647470Z", "territory": 1123, "cfc": 909, "id": 1254, "params": [41653, 1, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:51:41.9725947Z", "territory": 1123, "cfc": 909, "id": 2164, "params": [20, 28, 0, 0, 0]}
+{"kind": "log", "utc": "2026-12-21T08:51:41.9727167Z", "territory": 1123, "cfc": 909, "id": 1258, "params": [50000]}
+{"kind": "territory", "utc": "2026-12-21T08:53:22.1820439Z", "territory": 961, "cfc": 0, "to": 961}
+{"kind": "chat", "utc": "2026-12-21T08:53:41.7557904Z", "territory": 961, "cfc": 0, "player": "MemberA", "mapLink": {"territory": 961, "map": 700, "rawX": -232417, "rawY": 477333}}
+{"kind": "log", "utc": "2026-12-21T08:54:28.8892330Z", "territory": 961, "cfc": 0, "id": 3759, "params": []}

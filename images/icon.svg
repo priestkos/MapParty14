@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33496F"/><stop offset="1" stop-color="#18223A"/></linearGradient>
+<radialGradient id="sheen" cx=".5" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#000" flood-opacity=".32"/></filter>
+<linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0BD5A"/><stop offset="1" stop-color="#C98A25"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="104" fill="url(#bg)"/>
+<rect width="512" height="512" rx="104" fill="url(#sheen)"/>
+<rect x="5" y="5" width="502" height="502" rx="99" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="4"/>
+<g filter="url(#drop)">
+  <!-- the map: a cream parchment, tilted, with a dotted route to a red X -->
+  <g transform="rotate(-9 230 190)">
+    <path d="M104 96 L356 96 L356 286 L104 286 Z" fill="#F4EBDA"/>
+    <path d="M104 96 L356 96 L356 286 L104 286 Z" fill="none" stroke="#B9801F" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M136 252 C170 224 196 238 214 208 S262 150 296 142" fill="none" stroke="#1F2B44" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 20"/>
+    <path d="M296 120 L330 154 M330 120 L296 154" stroke="#C4573E" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <!-- the coffer -->
+  <path d="M150 300 Q150 236 256 236 Q362 236 362 300 Z" fill="url(#lid)" stroke="#1F2B44" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="150" y="300" width="212" height="132" rx="12" fill="#E8AE45" stroke="#1F2B44" stroke-width="10"/>
+  <path d="M150 300 L362 300" stroke="#1F2B44" stroke-width="10"/>
+  <path d="M196 240 L196 432 M316 240 L316 432" stroke="#1F2B44" stroke-width="14"/>
+  <rect x="236" y="286" width="40" height="50" rx="8" fill="#F4EBDA" stroke="#1F2B44" stroke-width="8"/>
+  <circle cx="256" cy="306" r="6" fill="#1F2B44"/>
+</g>
+</svg>

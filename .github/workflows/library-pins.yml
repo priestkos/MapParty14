@@ -1,0 +1,28 @@
+name: Library pins
+
+# Keeps the KosLib submodule (and any other github.com/priestkos library submodule) on their library's
+# main: hourly, the shared workflow in KosLib moves the pins, builds, runs the tests and pushes the pin commit, or opens
+# an issue when they fail. A pin bump does not cut a release on its own. See KosLib/.github/workflows/pin-bump.yml.
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly
+  workflow_dispatch:
+
+concurrency:
+  group: library-pins
+  cancel-in-progress: false
+
+jobs:
+  pins:
+    if: github.repository == 'priestkos/MapParty14' # never in the org mirror
+    permissions:
+      contents: write # push the pin commit
+      issues: write # open or read blocked issues
+      actions: write # dispatch Build
+    # Pinned to a reviewed KosLib commit (it runs with write access). KosLib has no tags, so Dependabot cannot bump
+    # this: when KosLib's pin-bump.yml changes, update the SHA by hand to the KosLib main commit that carries it.
+    uses: priestkos/KosLib/.github/workflows/pin-bump.yml@3b1e0f31024503f5b4da7631deb3ac135f501968 # KosLib main 2026-12-22
+    with:
+      project: MapParty14.csproj
+      test-command: dotnet test MapParty14.Tests/MapParty14.Tests.csproj -c Release
