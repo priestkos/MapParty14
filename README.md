@@ -1,9 +1,35 @@
 # MapParty14
 
+<img align="right" src="images/icon.png" width="96" alt="MapParty14 treasure map and chest">
+
 A treasure map tracker for FFXIV parties: every map dug up, whose it most likely was, its portal and dungeon run
 stage by stage, with rates, loot, history and your Treasure Hunt achievements. A rewrite of Map Party Assist.
 
 `/mparty14` · Dalamud API 15 · .NET 10
+
+## Install
+
+In `/xlsettings` → **Experimental → Custom Plugin Repositories**, add
+`https://raw.githubusercontent.com/priestkos/PlogonYes/main/pluginmaster.json`, enable it and save.
+Install **MapParty14** in `/xlplugins`, then open `/mparty14`.
+
+## Screenshots
+
+These are labelled mock-ups with example data, not in-game captures.
+
+| Settings · Choose which links to keep | Tracker · Check whose maps produced portals |
+| --- | --- |
+| ![Tracking settings](docs/screenshots/01-settings.png) | ![Party and inferred map owners](docs/screenshots/02-tracker.png) |
+| **Run · Compare rates and sample sizes** | **History · Copy a recap or export the night** |
+| ![Run card](docs/screenshots/03-run.png) | ![History and recap menu](docs/screenshots/04-history.png) |
+
+## Mock-up video
+
+[Watch the 15-second walkthrough](https://github.com/priestkos/MapParty14/raw/refs/heads/main/docs/videos/mockup-walkthrough.mp4) · H.264, 1280×720 · [GIF preview](docs/videos/mockup-walkthrough.gif)
+
+The gold **Mock-up** label stays on throughout. Follow one map night from tracking settings to the party recap.
+
+![MapParty14 walkthrough](docs/videos/mockup-walkthrough.gif)
 
 ## What it does
 
@@ -59,8 +85,8 @@ stage by stage, with rates, loot, history and your Treasure Hunt achievements. A
 
 ## How it works
 
-Events come from the game's LogMessage ids and their parameters rather than from chat text. The same code works in
-every client language, and a renamed item or zone cannot break it.
+Map and dungeon events use LogMessage IDs and parameters rather than translated chat text. Item quantities still
+depend on the client's loot messages.
 
 | Event | LogMessage | Parameter used |
 | --- | --- | --- |
@@ -124,7 +150,7 @@ priced from Costa del Sol. The route is checked against every possible order on 
 goals.
 
 ```
-dotnet test MapParty14.Tests -c Release
+dotnet test MapParty14.Tests -c Release    # 194 tests
 ```
 
 ## Security
