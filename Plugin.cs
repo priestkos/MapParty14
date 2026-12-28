@@ -240,10 +240,12 @@ public sealed class Plugin : IDalamudPlugin
 
     public void StopProbe()
     {
-        if (!Probe.Log.Recording) return;
+        var wasRecording = Probe.Log.Recording;
         var path = Probe.Log.FilePath;
-        Probe.Stop();
-        Echo($"Probe stopped: {Probe.Log.Written} lines in {path}");
+        var stopped = Probe.Stop();
+        if (!wasRecording && stopped) return;
+        if (stopped) Echo($"Probe stopped: {Probe.Log.Written} lines in {path}");
+        else Echo($"Probe shutdown failed: {Probe.Log.Written} lines confirmed in {path}. See the plugin log.");
     }
 
     /// <summary>"Read my map" (button only): writes the EventItemManager values to the probe and returns them.</summary>

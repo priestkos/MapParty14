@@ -17,16 +17,14 @@ public sealed partial class MainWindow : Window, IDisposable
     private string exportNote = "";
     private string? pendingCopy;
     private bool achievementsOpenOnly;
-    private List<SessionEntry> sessions = [];
-    private List<MapEntry> maps = [];
-    private List<RunEntry> runs = [];
-    private List<LootEntry> loot = [];
-    private long reloadAt;
-    private long trackerVersion = -1;
+    private readonly SnapshotCache<long, HistorySnapshot> historyCache;
+    private int historyPage;
 
     public MainWindow(Plugin plugin) : base("MapParty14###MapParty14")
     {
         this.plugin = plugin;
+        historyCache = new(5000, LoadHistory);
+        statsCache = new(10000, LoadStats);
         Size = new Vector2(620, 560);
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(460, 360), MaximumSize = new Vector2(1400, 1400) };
@@ -62,7 +60,6 @@ public sealed partial class MainWindow : Window, IDisposable
             ImGui.SetClipboardText(pendingCopy);
             pendingCopy = null;
         }
-        ReloadHistory();
 
         var probeOpen = false;
         var trackerOpen = false;
@@ -87,17 +84,10 @@ public sealed partial class MainWindow : Window, IDisposable
 
     public void Dispose() => windowTheme?.Dispose();
 
-    private void ReloadHistory()
+    private HistorySnapshot LoadHistory()
     {
-        var now = Environment.TickCount64;
-        var v = plugin.Tracker?.Version ?? 0;
-        if (plugin.Store is null || (now < reloadAt && v == trackerVersion)) return;
-        reloadAt = now + 5000;
-        trackerVersion = v;
-        sessions = plugin.Store.Sessions();
-        maps = plugin.Store.Maps();
-        runs = plugin.Store.Runs();
-        loot = plugin.Store.Loot();
+        var store = plugin.Store!;
+        return new HistorySnapshot(new HistoryData(store.Sessions(), store.Maps(), store.Runs(), [], store.Loot(), []));
     }
 
     // ---- Run ----
@@ -108,14 +98,14 @@ public sealed partial class MainWindow : Window, IDisposable
         if (!plugin.Config.Tracking)
             Kos.Callout("Automatic tracking is off (Settings). Maps can still be added by hand.", ImGuiColors.DalamudOrange);
         ImGui.Spacing();
-        var current = sessions.LastOrDefault(s => s.End is null);
+        var history = historyCache.Get(plugin.Tracker?.Version ?? 0, Environment.TickCount64);
         Kos.Section("Current run", "01");
-        if (current is null) Kos.EmptyState("No run in progress.");
-        else SummaryCard("current", RunStats.Summarise(maps.Where(m => m.SessionId == current.Id), runs.Where(r => r.SessionId == current.Id), loot.Where(l => l.SessionId == current.Id)));
+        if (history.Current is null) Kos.EmptyState("No run in progress.");
+        else SummaryCard("current", history.Current);
         ImGui.Spacing();
         Kos.Section("All time", "02");
-        if (maps.Count == 0 && runs.Count == 0) Kos.EmptyState("No maps recorded yet.");
-        else SummaryCard("alltime", RunStats.Summarise(maps, runs, loot));
+        if (history.MapCount == 0 && history.RunCount == 0) Kos.EmptyState("No maps recorded yet.");
+        else SummaryCard("alltime", history.AllTime);
     }
 
     private static void SummaryCard(string id, RunSummary s)
@@ -148,7 +138,8 @@ public sealed partial class MainWindow : Window, IDisposable
     private void DrawHistory()
     {
         if (StoreMissing()) return;
-        var (ns, nm, nr) = (sessions.Count, maps.Count, runs.Count);
+        var history = historyCache.Get(plugin.Tracker?.Version ?? 0, Environment.TickCount64);
+        var (ns, nm, nr) = (history.SessionCount, history.MapCount, history.RunCount);
         ImGui.TextUnformatted($"{ns} runs (sessions), {nm} maps, {nr} dungeon runs in {plugin.Store!.Path}");
         ImGui.Spacing();
         if (MaterialKos.Button("Export CSV", MaterialButton.Tonal, FontAwesomeIcon.FileCsv)) ExportCsv();
@@ -157,26 +148,26 @@ public sealed partial class MainWindow : Window, IDisposable
         ImGui.SameLine();
         if (MaterialKos.Button("Copy sessions CSV", MaterialButton.Text, FontAwesomeIcon.Copy))
         {
-            pendingCopy = Export.SessionsCsv(sessions, maps, runs);
+            pendingCopy = history.SessionsCsv();
             exportNote = "Sessions CSV copied.";
         }
         if (exportNote.Length > 0) ImGui.TextWrapped(exportNote);
         ImGui.Spacing();
-        if (sessions.Count == 0)
+        if (ns == 0)
         {
             Kos.EmptyState("No runs yet.");
             return;
         }
         ImGui.TextDisabled("Right-click a night: copy its recap (Discord text or a Markdown table) or the loot-value split.");
+        Pager(ref historyPage, ns);
         using var table = ImRaii.Table("##sessions", 6, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp);
         if (!table) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         foreach (var h in new[] { "Started", "Maps", "Portal rate", "Final rooms", "Thief (opened / portals / finals)", "Gil" })
             ImGui.TableSetupColumn(h);
         ImGui.TableHeadersRow();
-        foreach (var s in Enumerable.Reverse(sessions))
+        foreach (var (s, sum) in history.Page(historyPage))
         {
-            var sum = RunStats.Summarise(maps.Where(m => m.SessionId == s.Id), runs.Where(r => r.SessionId == s.Id), loot.Where(l => l.SessionId == s.Id));
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
             ImGui.Selectable(s.Start.ToLocalTime().ToString("yyyy-MM-dd HH:mm") + "##s" + s.Id, false, ImGuiSelectableFlags.SpanAllColumns);
@@ -199,7 +190,7 @@ public sealed partial class MainWindow : Window, IDisposable
         {
             var d = store.LoadAll();
             var members = d.Members.Where(m => m.SessionId == s.Id).Select(m => m.Player);
-            var (rows, unpriced) = GilSplit.Compute(d.Loot.Where(l => l.SessionId == s.Id), members, plugin.Prices.Price, plugin.MyName);
+            var (rows, unpriced) = GilSplit.Compute(d.Loot.Where(l => l.SessionId == s.Id), members, plugin.Prices.ForRegion(plugin.PriceRegion), plugin.MyName);
             var sb = new System.Text.StringBuilder("Loot value split (items only; gil is shared out by the game)\n");
             foreach (var r in rows) sb.Append($"{PlayerLabel(r.Player)}: items {r.LootValue:N0}, share {r.Share:N0}, {(r.Owes >= 0 ? "owes" : "is owed")} {Math.Abs(r.Owes):N0}\n");
             if (unpriced > 0) sb.Append($"{unpriced} loot lines had no price (turn on market prices and fetch them in Stats > Loot).\n");
@@ -243,6 +234,7 @@ public sealed partial class MainWindow : Window, IDisposable
         ImGui.SameLine();
         Kos.HelpMarker("Own count = what MapParty14 has recorded since it was installed, so it starts at 0. The game's own counter includes every map before that.");
         var me = plugin.MyName;
+        var history = plugin.Store is null ? null : historyCache.Get(plugin.Tracker?.Version ?? 0, Environment.TickCount64);
         var done = 0;
         using var table = ImRaii.Table("##ach", 4, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp);
         if (!table) return;
@@ -257,7 +249,7 @@ public sealed partial class MainWindow : Window, IDisposable
             bool? isDone = status is not null && status.TryGetValue(row.Def.Id, out var d) ? d : null;
             if (isDone == true) done++;
             if (achievementsOpenOnly && isDone == true) continue;
-            var own = AchievementTable.OwnCount(row.Def, maps, runs, me);
+            var own = history?.OwnCount(row.Def, me) ?? 0;
             ImGui.TableNextRow();
             ImGui.TableNextColumn(); ImGui.TextUnformatted(row.Name);
             ImGui.TableNextColumn(); ImGui.TextUnformatted(row.Def.Kind switch

@@ -25,6 +25,8 @@ public sealed class ProbeRecorder : IDisposable
     private readonly IDataManager data;
     private readonly IPluginLog log;
     private readonly Func<uint> currentCfc;
+    private readonly ProbeSubscriptions subscriptions = new();
+    private volatile bool listening;
 
     public ProbeLog Log { get; } = new();
 
@@ -53,31 +55,52 @@ public sealed class ProbeRecorder : IDisposable
     public void Start(string folder)
     {
         if (Log.Recording) return;
+        if (!Stop()) throw new InvalidOperationException("Previous probe handlers could not be removed.");
         Log.Start(folder, DateTimeOffset.UtcNow);
-        chat.LogMessage += OnLogMessage;
-        chat.ChatMessage += OnChatMessage;
-        inventory.InventoryChanged += OnInventory;
-        duty.DutyStarted += OnDutyStarted;
-        duty.DutyWiped += OnDutyWiped;
-        duty.DutyRecommenced += OnDutyRecommenced;
-        duty.DutyCompleted += OnDutyCompleted;
-        clientState.TerritoryChanged += OnTerritory;
-        Write("probe-start", new() { ["version"] = typeof(ProbeRecorder).Assembly.GetName().Version?.ToString() });
+        try
+        {
+            subscriptions.Attach(() => chat.LogMessage += OnLogMessage, () => chat.LogMessage -= OnLogMessage);
+            subscriptions.Attach(() => chat.ChatMessage += OnChatMessage, () => chat.ChatMessage -= OnChatMessage);
+            subscriptions.Attach(() => inventory.InventoryChanged += OnInventory, () => inventory.InventoryChanged -= OnInventory);
+            subscriptions.Attach(() => duty.DutyStarted += OnDutyStarted, () => duty.DutyStarted -= OnDutyStarted);
+            subscriptions.Attach(() => duty.DutyWiped += OnDutyWiped, () => duty.DutyWiped -= OnDutyWiped);
+            subscriptions.Attach(() => duty.DutyRecommenced += OnDutyRecommenced, () => duty.DutyRecommenced -= OnDutyRecommenced);
+            subscriptions.Attach(() => duty.DutyCompleted += OnDutyCompleted, () => duty.DutyCompleted -= OnDutyCompleted);
+            subscriptions.Attach(() => clientState.TerritoryChanged += OnTerritory, () => clientState.TerritoryChanged -= OnTerritory);
+            Write("probe-start", new() { ["version"] = typeof(ProbeRecorder).Assembly.GetName().Version?.ToString() });
+            listening = true;
+        }
+        catch
+        {
+            Stop();
+            throw;
+        }
     }
 
-    public void Stop()
+    public bool Stop() => Finish(null);
+
+    private bool Finish(Exception? failure)
     {
-        if (!Log.Recording) return;
-        Write("probe-stop", new());
-        clientState.TerritoryChanged -= OnTerritory;
-        duty.DutyCompleted -= OnDutyCompleted;
-        duty.DutyRecommenced -= OnDutyRecommenced;
-        duty.DutyWiped -= OnDutyWiped;
-        duty.DutyStarted -= OnDutyStarted;
-        inventory.InventoryChanged -= OnInventory;
-        chat.ChatMessage -= OnChatMessage;
-        chat.LogMessage -= OnLogMessage;
-        Log.Stop();
+        var errors = new List<Exception>();
+        void Attempt(System.Action action)
+        {
+            try { action(); }
+            catch (Exception e) { errors.Add(e); }
+        }
+
+        var wasListening = listening;
+        listening = false;
+        if (failure is not null) errors.Add(failure);
+        subscriptions.Detach(errors);
+        // Failed flushes release the writer. Only detachments can still need retrying.
+        if (Log.Recording)
+        {
+            if (wasListening) Attempt(() => Write("probe-stop", new()));
+            Attempt(Log.Stop);
+        }
+
+        foreach (var error in errors) log.Error(error, "Probe recording stopped with an error.");
+        return errors.Count == 0;
     }
 
     /// <summary>Adds a line by hand (the window's "Read my map" result, a note).</summary>
@@ -92,8 +115,7 @@ public sealed class ProbeRecorder : IDisposable
         try { Log.Flush(); }
         catch (Exception e)
         {
-            log.Error(e, "Probe write failed; recording stopped.");
-            Stop();
+            Finish(e);
         }
     }
 
@@ -101,6 +123,7 @@ public sealed class ProbeRecorder : IDisposable
 
     private void OnLogMessage(ILogMessage m)
     {
+        if (!listening) return;
         try
         {
             var pars = new List<object?>(m.ParameterCount);
@@ -128,6 +151,7 @@ public sealed class ProbeRecorder : IDisposable
 
     private void OnChatMessage(IHandleableChatMessage m)
     {
+        if (!listening) return;
         try
         {
             var link = m.Message.Payloads.OfType<MapLinkPayload>().FirstOrDefault();
@@ -153,6 +177,7 @@ public sealed class ProbeRecorder : IDisposable
 
     private void OnInventory(IReadOnlyCollection<InventoryEventArgs> events)
     {
+        if (!listening) return;
         try
         {
             foreach (var ev in events)
@@ -179,11 +204,11 @@ public sealed class ProbeRecorder : IDisposable
         ["eventHandler"] = a.EventHandlerId,
     };
 
-    private void OnDutyStarted(IDutyStateEventArgs a) => Write("duty-started", DutyFields(a));
-    private void OnDutyWiped(IDutyStateEventArgs a) => Write("duty-wiped", DutyFields(a));
-    private void OnDutyRecommenced(IDutyStateEventArgs a) => Write("duty-recommenced", DutyFields(a));
-    private void OnDutyCompleted(IDutyStateEventArgs a) => Write("duty-completed", DutyFields(a));
-    private void OnTerritory(uint t) => Write("territory", new() { ["to"] = t });
+    private void OnDutyStarted(IDutyStateEventArgs a) { if (listening) Write("duty-started", DutyFields(a)); }
+    private void OnDutyWiped(IDutyStateEventArgs a) { if (listening) Write("duty-wiped", DutyFields(a)); }
+    private void OnDutyRecommenced(IDutyStateEventArgs a) { if (listening) Write("duty-recommenced", DutyFields(a)); }
+    private void OnDutyCompleted(IDutyStateEventArgs a) { if (listening) Write("duty-completed", DutyFields(a)); }
+    private void OnTerritory(uint t) { if (listening) Write("territory", new() { ["to"] = t }); }
 
     public void Dispose() => Stop();
 }

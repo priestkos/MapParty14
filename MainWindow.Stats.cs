@@ -20,26 +20,25 @@ public sealed partial class MainWindow
     private bool statsSolo, statsCleared, statsLoot, statsDeleted, statsMineChar, statsMineLoot;
     private bool showSequence = true, showWipes = true, omitEmpty;
     private int mapsPage, runsPage;
-    private HistoryData statsData = HistoryData.Empty;
-    private long statsLoadedVersion = -1;
-    private long statsLoadedAt;
-    private string statsKeyUsed = "";
-    private const int PageSize = 50;
+    private readonly SnapshotCache<StatsKey, StatsSnapshot> statsCache;
+    private readonly record struct StatsKey(long Version, int Range, int Duty, uint Zone, string Owner, string Member,
+        bool Solo, bool Cleared, bool Loot, bool Deleted, bool MineChar, string? Character);
 
     private void DrawStats()
     {
         if (StoreMissing()) return;
-        var filter = BuildFilter();
-        LoadStats(filter);
-        DrawFilters();
+        var key = new StatsKey(plugin.Tracker?.Version ?? 0, statsRange, statsDuty, statsZone, statsOwner, statsMember,
+            statsSolo, statsCleared, statsLoot, statsDeleted, statsMineChar, statsMineChar ? plugin.MyName : null);
+        var snapshot = statsCache.Get(key, Environment.TickCount64);
+        DrawFilters(snapshot.AllMaps);
         ImGui.Spacing();
         using var bar = ImRaii.TabBar("##stats");
         if (!bar) return;
-        using (var t = ImRaii.TabItem("Duty progress")) if (t) DrawDutyProgress();
-        using (var t = ImRaii.TabItem("Loot")) if (t) DrawLoot();
-        using (var t = ImRaii.TabItem("Maps")) if (t) DrawMapList();
-        using (var t = ImRaii.TabItem("Runs")) if (t) DrawRunList();
-        using (var t = ImRaii.TabItem("Data quality")) if (t) DrawQuality();
+        using (var t = ImRaii.TabItem("Duty progress")) if (t) DrawDutyProgress(snapshot.Data);
+        using (var t = ImRaii.TabItem("Loot")) if (t) DrawLoot(snapshot.Data);
+        using (var t = ImRaii.TabItem("Maps")) if (t) DrawMapList(snapshot.Maps);
+        using (var t = ImRaii.TabItem("Runs")) if (t) DrawRunList(snapshot.Runs);
+        using (var t = ImRaii.TabItem("Data quality")) if (t) DrawQuality(snapshot.Data);
     }
 
     private StatsFilter BuildFilter()
@@ -68,20 +67,9 @@ public sealed partial class MainWindow
         };
     }
 
-    private void LoadStats(StatsFilter filter)
-    {
-        // The filter holds sets (compared by reference), so the reload key is built from the plain settings instead.
-        var key = $"{statsRange}|{statsDuty}|{statsZone}|{statsOwner}|{statsMember}|{statsSolo}|{statsCleared}|{statsLoot}|{statsDeleted}|{statsMineChar}";
-        var v = plugin.Tracker?.Version ?? 0;
-        var now = Environment.TickCount64;
-        if (key == statsKeyUsed && v == statsLoadedVersion && now - statsLoadedAt < 10000) return;
-        statsLoadedVersion = v;
-        statsLoadedAt = now;
-        statsKeyUsed = key;
-        statsData = filter.Apply(plugin.Store!.LoadAll(includeDeleted: true));
-    }
+    private StatsSnapshot LoadStats() => new(plugin.Store!.LoadAll(includeDeleted: true), BuildFilter());
 
-    private void DrawFilters()
+    private void DrawFilters(IReadOnlyList<MapEntry> all)
     {
         Kos.Segmented("##range", ref statsRange, "All time", "30 days", "7 days", "Today");
         ImGui.SameLine();
@@ -98,7 +86,6 @@ public sealed partial class MainWindow
         using (var more = ImRaii.TreeNode("More filters"))
         {
             if (!more) return;
-            var all = plugin.Store!.Maps(null, includeDeleted: true);
             ImGui.SetNextItemWidth(200 * ImGui.GetIO().FontGlobalScale);
             using (var c = ImRaii.Combo("Zone", statsZone == 0 ? "Every zone" : plugin.TerritoryName(statsZone)))
             {
@@ -132,7 +119,7 @@ public sealed partial class MainWindow
 
     // ---- duty progress (F12, F13) ----
 
-    private void DrawDutyProgress()
+    private void DrawDutyProgress(HistoryData statsData)
     {
         ImGui.Checkbox("Clear sequence", ref showSequence);
         ImGui.SameLine(); ImGui.Checkbox("Wipes", ref showWipes);
@@ -181,10 +168,11 @@ public sealed partial class MainWindow
 
     // ---- loot (F14) ----
 
-    private void DrawLoot()
+    private void DrawLoot(HistoryData statsData)
     {
         ImGui.Checkbox("Mine only", ref statsMineLoot);
-        var prices = plugin.Config.MarketPrices ? (Func<uint, bool, long?>)plugin.Prices.Price : null;
+        var region = plugin.Config.MarketPrices ? plugin.PriceRegion : null;
+        var prices = region is null ? null : plugin.Prices.ForRegion(region);
         var rows = LootStats.Summarise(statsData.Loot, prices, statsMineLoot);
         ImGui.SameLine();
         if (MaterialKos.Button("Copy CSV", MaterialButton.Text, FontAwesomeIcon.Copy))
@@ -192,11 +180,11 @@ public sealed partial class MainWindow
             pendingCopy = LootStats.Csv(rows, plugin.ItemCategory, plugin.ItemName);
             exportNote = $"Loot CSV copied ({rows.Count} rows).";
         }
-        if (plugin.Config.MarketPrices)
+        if (region is not null)
         {
             ImGui.SameLine();
             if (MaterialKos.Button(plugin.Prices.Busy ? "Fetching..." : "Fetch prices", MaterialButton.Tonal, FontAwesomeIcon.Coins) && !plugin.Prices.Busy)
-                if (!plugin.Prices.Fetch(plugin.PriceRegion, rows.Select(r => r.ItemId))) exportNote = "Nothing to fetch (all priced in the last 90 min, or no region yet).";
+                if (!plugin.Prices.Fetch(region, rows.Select(r => r.ItemId))) exportNote = "Nothing to fetch (all priced in the last 90 min, or no region yet).";
             if (plugin.Prices.LastError is { } err) ImGui.TextColored(ImGuiColors.DalamudRed, "Universalis: " + err);
         }
         if (exportNote.Length > 0) ImGui.TextDisabled(exportNote);
@@ -228,17 +216,17 @@ public sealed partial class MainWindow
 
     // ---- maps and runs (F15) ----
 
-    private void DrawMapList()
+    private void DrawMapList(IReadOnlyList<MapEntry> maps)
     {
-        var maps = statsData.Maps.OrderByDescending(m => m.Time).ToList();
         if (MaterialKos.Button("Copy maps CSV", MaterialButton.Text, FontAwesomeIcon.Copy)) { pendingCopy = Export.MapsCsv(maps, plugin.RankName); exportNote = $"{maps.Count} maps copied."; }
+        ImGui.SameLine();
         Pager(ref mapsPage, maps.Count);
         using var table = ImRaii.Table("##allmaps", 6, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp);
         if (!table || plugin.Tracker is not { } tr) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         foreach (var h in new[] { "Time", "Owner", "Map", "Zone", "Portal", "" }) ImGui.TableSetupColumn(h);
         ImGui.TableHeadersRow();
-        foreach (var m in maps.Skip(mapsPage * PageSize).Take(PageSize))
+        foreach (var m in maps.Skip(mapsPage * HistorySnapshot.PageSize).Take(HistorySnapshot.PageSize))
         {
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
@@ -252,17 +240,17 @@ public sealed partial class MainWindow
         }
     }
 
-    private void DrawRunList()
+    private void DrawRunList(IReadOnlyList<RunEntry> runs)
     {
-        var runs = statsData.Runs.OrderByDescending(r => r.Start).ToList();
         if (MaterialKos.Button("Copy runs CSV", MaterialButton.Text, FontAwesomeIcon.Copy)) { pendingCopy = Export.RunsCsv(runs); exportNote = $"{runs.Count} runs copied."; }
+        ImGui.SameLine();
         Pager(ref runsPage, runs.Count);
         using var table = ImRaii.Table("##allruns", 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp);
         if (!table) return;
         ImGui.TableSetupScrollFreeze(0, 1);
         foreach (var h in new[] { "Start", "Duty", "Stage", "Outcome", "Gil" }) ImGui.TableSetupColumn(h);
         ImGui.TableHeadersRow();
-        foreach (var r in runs.Skip(runsPage * PageSize).Take(PageSize))
+        foreach (var r in runs.Skip(runsPage * HistorySnapshot.PageSize).Take(HistorySnapshot.PageSize))
         {
             ImGui.TableNextRow();
             ImGui.TableNextColumn(); ImGui.TextUnformatted(r.Start.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
@@ -275,9 +263,8 @@ public sealed partial class MainWindow
 
     private static void Pager(ref int page, int count)
     {
-        var pages = Math.Max(1, (count + PageSize - 1) / PageSize);
+        var pages = HistorySnapshot.PageCount(count);
         page = Math.Clamp(page, 0, pages - 1);
-        ImGui.SameLine();
         if (ImGui.ArrowButton("##prev" + count, ImGuiDir.Left) && page > 0) page--;
         ImGui.SameLine();
         ImGui.TextUnformatted($"{page + 1} / {pages} ({count})");
@@ -287,7 +274,7 @@ public sealed partial class MainWindow
 
     // ---- data quality (N9) ----
 
-    private void DrawQuality()
+    private void DrawQuality(HistoryData statsData)
     {
         var issues = DataQuality.Find(statsData, DateTimeOffset.UtcNow);
         if (issues.Count == 0) { Kos.EmptyState("Nothing to fix."); return; }
