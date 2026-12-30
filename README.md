@@ -13,24 +13,6 @@ In `/xlsettings` → **Experimental → Custom Plugin Repositories**, add
 `https://raw.githubusercontent.com/priestkos/PlogonYes/main/pluginmaster.json`, enable it and save.
 Install **MapParty14** in `/xlplugins`, then open `/mparty14`.
 
-## Screenshots
-
-These are labelled mock-ups with example data, not in-game captures.
-
-| Settings · Choose which links to keep | Tracker · Check whose maps produced portals |
-| --- | --- |
-| ![Tracking settings](docs/screenshots/01-settings.png) | ![Party and inferred map owners](docs/screenshots/02-tracker.png) |
-| **Run · Compare rates and sample sizes** | **History · Copy a recap or export the night** |
-| ![Run card](docs/screenshots/03-run.png) | ![History and recap menu](docs/screenshots/04-history.png) |
-
-## Mock-up video
-
-[Watch the 15-second walkthrough](https://github.com/priestkos/MapParty14/raw/refs/heads/main/docs/videos/mockup-walkthrough.mp4) · H.264, 1280×720 · [GIF preview](docs/videos/mockup-walkthrough.gif)
-
-The gold **Mock-up** label stays on throughout. Follow one map night from tracking settings to the party recap.
-
-![MapParty14 walkthrough](docs/videos/mockup-walkthrough.gif)
-
 ## What it does
 
 - **Records each map as its coffer is found** — the game's "You discover a treasure coffer!" line starts a map
